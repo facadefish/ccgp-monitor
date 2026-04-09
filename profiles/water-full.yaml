@@ -1,0 +1,70 @@
+# Water Sector — Full Configuration Example
+# Copy to profile.yaml and customize for your region/business.
+
+keywords:
+  # Core water management
+  - 智慧水务
+  - 管网改造
+  - 排口治理
+  - 河道治理
+  - 控源截污
+  - 雨污分流
+  - 入河排口
+  - 排口智能化
+  - 排口改造
+  - 排口运维
+  # Broad water sector
+  - 供水管网
+  - 排水
+  - 水质监测
+  - 管网漏损
+  - 污水处理
+  - 供水
+  - 管网
+  - 水务
+  - 节水
+  - 水质提升
+  - 污水管控
+  - 排水管网
+
+scoring:
+  main_keywords:
+    - 智慧水务
+    - 控源截污
+    - 雨污分流
+    - 智能化排口
+    - 排口智能化改造
+    - 排口治理
+    - 入河排口
+    - 排口智能化
+    - 排口改造
+    - 排口运维
+
+  broad_keywords:
+    - 供水管网
+    - 排水
+    - 水质监测
+    - 管网漏损
+    - 污水处理
+    - 供水
+    - 管网
+    - 水务
+    - 节水
+    - 水质提升
+    - 河道治理
+    - 污水管控
+    - 排水管网
+    - 管网改造
+
+  priority_regions:
+    tier1: ["浙江"]
+    tier2: ["上海", "江苏", "安徽"]
+    tier3: ["山东", "福建", "江西"]
+
+  budget_ranges:
+    optimal: [50, 500]
+    good: [500, 2000]
+    large: [2000, 5000]
+
+  industry_purchasers: ["水利", "水务", "住建", "城管", "生态环境"]
+  gov_purchasers: ["政府", "局", "厅", "委"]

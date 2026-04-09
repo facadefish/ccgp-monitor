@@ -1,0 +1,57 @@
+# CCGP Monitor Configuration
+# Copy this file and customize for your needs.
+
+# Keywords to monitor (supports Chinese)
+keywords:
+  - 智慧水务
+  - 管网改造
+  - 排口治理
+  - 河道治理
+  - 供水管网
+  - 排水
+  - 水质监测
+  - 管网漏损
+  - 污水处理
+  - 供水
+  - 管网
+  - 水务
+  - 节水
+
+# Scoring weights for opportunity evaluation
+scoring:
+  # Core keywords (high relevance, +15 pts each, cap 25)
+  main_keywords:
+    - 智慧水务
+    - 管网改造
+    - 排口治理
+    - 排口智能化
+    - 河道治理
+
+  # Broad keywords (related, +8 pts each, cap 16)
+  broad_keywords:
+    - 供水管网
+    - 排水
+    - 水质监测
+    - 管网漏损
+    - 污水处理
+    - 供水
+    - 管网
+    - 水务
+    - 节水
+    - 水质提升
+
+  # Region priority tiers
+  priority_regions:
+    tier1: ["浙江"]          # 20 pts
+    tier2: ["上海", "江苏", "安徽"]  # 15 pts
+    tier3: ["山东", "福建", "江西"]   # 12 pts
+
+  # Budget ranges (unit: 万元 / 10k CNY)
+  budget_ranges:
+    optimal: [50, 500]    # 20 pts
+    good: [500, 2000]     # 15 pts
+    large: [2000, 5000]   # 10 pts
+
+  # Purchaser type keywords
+  industry_purchasers: ["水利", "水务", "住建", "城管", "生态环境"]
+  gov_purchasers: ["政府", "局", "厅", "委"]
