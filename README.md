@@ -1,60 +1,82 @@
-# 🏛️ CCGP Monitor
+<h1 align="center">CCGP Monitor</h1>
 
-> Chinese Government Procurement (ccgp.gov.cn) crawler with keyword filtering and AI-ready opportunity scoring.
+<p align="center"><strong>A design-stage monitor for Chinese government procurement notices (ccgp.gov.cn).</strong><br/>
+Keyword filtering and a six-dimension opportunity score — specified here, not yet implemented.</p>
 
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue)](https://python.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+<p align="center">
+  <img alt="Status: early skeleton" src="https://img.shields.io/badge/status-early%20skeleton-c2410c?style=flat-square">
+  <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776ab?style=flat-square">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2f6f4e?style=flat-square"></a>
+  <img alt="Crawler: not implemented" src="https://img.shields.io/badge/crawler-not%20implemented-b91c1c?style=flat-square">
+</p>
 
-## ✨ Features
+> [!IMPORTANT]
+> **This repository is an early skeleton, not a working crawler.**
+> Eight of the ten modules under `scripts/ccgp_monitor/` are placeholder files, and no notice has ever been fetched by this code. The scoring model and CLI below describe the intended design. Do not deploy this expecting a working pipeline.
+> See [docs/STATUS.md](docs/STATUS.md) for the file-by-file audit.
 
-- **6 Notice Types** — National + Regional bidding, bid-win, and contract notices
-- **Keyword Filtering** — Match titles and descriptions against customizable keywords
-- **Opportunity Scoring** — 6-dimension, 100-point scoring system
-- **CSV/JSON Export** — Ready for data analysis or agent consumption
-- **Feishu Integration** — Sync to Feishu Bitable (optional)
-- **Compliance First** — Built-in rate limiting and anti-ban protection
-- **Agent-Agnostic** — Works with any AI agent (Hermes, Claude, Codex, etc.)
+## Contents
 
-## 🚀 Quick Start
+| Understand it | Run it | Details |
+| --- | --- | --- |
+| [What exists today](#exists) | [Setup](#setup) | [Module status](#modules) |
+| [Intended design](#design) | [Configuration](#config) | [Roadmap](#roadmap) |
+| [FAQ](#faq) | | [License](#license) |
+
+<a id="exists"></a>
+## What exists today
+
+| Piece | State |
+| --- | --- |
+| `profile.yaml` configuration schema (keywords, tiers, budget ranges) | Present, with a water-sector example under `profiles/` |
+| `config.py` — loads `profile.yaml`, defines notice-type URLs and request intervals | Working |
+| `scripts/setup.sh` — creates a venv and installs `requests` / `beautifulsoup4` / `lxml` / `pyyaml` | Working |
+| `sync_to_feishu.py` — Feishu Bitable sync template (requires `lark-cli` + tokens) | Present as a template; depends on a database that the crawler never creates yet |
+| Crawler, parser, filter/scorer, SQLite storage, reporter, CSV export, Zhejiang crawler | **Placeholders** — 156-byte stub files, no logic |
+| `SKILL.md` agent definition | Describes the intended capability; treat it as a design brief, not a status report |
+
+Running the documented CLI does not produce notices, scores, or files; it stops on the placeholder modules.
+
+<a id="design"></a>
+## Intended design
+
+The project was scoped around six notice types — national and regional bidding, bid-win and contract notices:
+
+| Code | Intended scope |
+| --- | --- |
+| `gkzb` / `zbgg` / `cjgg` | National bidding, bid-win, contract |
+| `df_gkzb` / `df_zbgg` / `df_cjgg` | Regional bidding, bid-win, contract |
+
+The planned score is a 100-point, six-dimension model:
+
+| Dimension | Max | Intended rule |
+| --- | --- | --- |
+| Keyword match | 25 | Main keywords ×15, broad keywords ×8 |
+| Budget range | 20 | 50–500 万元 scores full marks |
+| Region priority | 20 | Tiered regions from `profile.yaml` |
+| Time urgency | 15 | Deadline within 7 days |
+| Purchaser quality | 10 | Industry-specific purchasers |
+| Competition | 10 | Neutral 5 by default (future ML placeholder) |
+
+Intended action levels: ≥70 high priority, ≥50 follow up, ≥30 watch, below 30 skip. None of this runs yet.
+
+<a id="setup"></a>
+## Setup
 
 ```bash
-# Clone
 git clone https://github.com/facadefish/ccgp-monitor.git
 cd ccgp-monitor
-
-# Setup (creates venv + installs deps)
 bash scripts/setup.sh
-
-# Run crawler
-source scripts/venv/bin/activate
-python3 scripts/ccgp_monitor/main.py --pages 5 --details 3
 ```
 
-## 📊 Opportunity Scoring
+The setup script creates `scripts/venv/` and installs the dependencies listed above. Because the crawler modules are placeholders, treat this as preparing a development environment rather than installing a tool.
 
-Every matched notice is scored on 6 dimensions:
+If you want to pick the project up: implement `scraper.py` (HTTP + rate limiting), `parser.py` (HTML → records), `filter.py` (keyword matching + scoring), then `storage.py` (SQLite), `reporter.py`, `export_dataset.py`, and finally `main.py` to wire them together. `config.py` already holds the configuration surface those modules should consume.
 
-| Dimension | Max Score | Description |
-|-----------|-----------|-------------|
-| 🔑 Keyword Match | 25 | Main keywords ×15 pts, broad keywords ×8 pts |
-| 💰 Budget Range | 20 | Optimal 50-500万 = 20 pts |
-| 📍 Region Priority | 20 | Configurable tier system (e.g., Zhejiang=20) |
-| ⏰ Time Urgency | 15 | Bidding deadline ≤7 days = 15 pts |
-| 🏢 Purchaser Quality | 10 | Industry-specific purchasers = 10 pts |
-| ⚔️ Competition | 10 | Neutral 5 pts (placeholder for future ML) |
+<a id="config"></a>
+## Configuration
 
-**Action levels:**
-
-| Score | Level | Action |
-|-------|-------|--------|
-| ≥70 | 🔥 High Priority | Auto-fetch detail page |
-| ≥50 | ⭐ Follow Up | Auto-fetch detail page |
-| ≥30 | 📌 Watch | List only |
-| <30 | ⬜ Skip | List only |
-
-## ⚙️ Configuration
-
-Edit `profile.yaml`:
+`profile.yaml` at the repository root carries keywords and scoring weights:
 
 ```yaml
 keywords:
@@ -71,68 +93,45 @@ scoring:
     optimal: [50, 500]  # 万元
 ```
 
-## 📦 Output
+`profiles/water-full.yaml` is a fuller water-sector example. `config.py` reads this file when present and otherwise falls back to its built-in defaults.
 
-| Format | Path | Description |
-|--------|------|-------------|
-| SQLite | `data/ccgp.db` | Full database with deduplication |
-| JSON | `output/ccgp_result_YYYY-MM-DD.json` | Daily report |
-| CSV | `output/ccgp_dataset.csv` | Incremental dataset |
-| Terminal | stdout | Colored report with scoring |
+<a id="modules"></a>
+## Module status
 
-## 🛡️ Compliance
+| Path | Bytes | State |
+| --- | --- | --- |
+| `scripts/ccgp_monitor/config.py` | 6,521 | Working configuration loader |
+| `scripts/ccgp_monitor/sync_to_feishu.py` | 5,282 | Template; needs `lark-cli` and a real database |
+| `scripts/setup.sh` | — | Working environment bootstrap |
+| `main.py`, `scraper.py`, `parser.py`, `filter.py`, `storage.py`, `reporter.py`, `export_dataset.py`, `zj_crawler.py` | 156 each | Placeholder text, no implementation |
 
-This tool is designed for **legitimate monitoring** of publicly available government procurement data:
+The eight placeholders share one Git blob; `docs/STATUS.md` records the hash so the claim is reproducible.
 
-- **Rate limiting**: ≥5s between list pages, ≥3s between detail pages
-- **Auto-stop**: Detects anti-crawl keywords and stops immediately
-- **No evasion**: No proxy rotation, CAPTCHA cracking, or other countermeasures
-- **Conservative**: When robots.txt is unavailable, uses most conservative crawl rate
+<a id="roadmap"></a>
+## Roadmap
 
-## 🤖 Agent Integration
+1. Implement the crawler → parser → scorer → SQLite path end to end for one notice type
+2. Add the remaining notice types and the Zhejiang API source
+3. Add fixture-based tests for parsing and scoring
+4. Wire Feishu sync to the real database and document credentials
+5. Only then claim the features in `SKILL.md`
 
-This repo doubles as an **agent skill**. The `SKILL.md` file follows the [Anthropic skill standard](https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills):
+<a id="faq"></a>
+## FAQ
 
-- Any AI agent that reads `SKILL.md` can understand how to use this tool
-- Output JSON can be piped into agent workflows
-- Scoring results are structured for agent decision-making
+**Can I use this to monitor procurement today?**
+No. There is no working crawler in this repository yet.
 
-## 📄 CLI Options
+**Are the notices or scores fabricated?**
+Nothing was fabricated at runtime — there is simply no runtime. The tables above are a design specification.
 
-```
-python3 main.py [OPTIONS]
+**Why keep the repository public?**
+As a design note and a starting point; the status badges and this README state the limitation up front.
 
-  --pages N      Max pages per notice type (default: 5, max: 20)
-  --details N    Max detail pages per list page (default: 3)
-  --keywords KW  Override keywords (comma-separated)
-  --type TYPE    Notice types: gkzb,zbgg,cjgg,df_gkzb,df_zbgg,df_cjgg (default: all)
-```
+**Is scraping ccgp.gov.cn allowed?**
+Any future implementation must respect the site's terms, `robots.txt`, and conservative rate limits, and must not bypass access controls.
 
-## 📁 Project Structure
-
-```
-ccgp-monitor/
-├── SKILL.md              # Agent skill definition
-├── README.md             # This file
-├── profile.yaml          # User configuration
-├── requirements.txt      # Python deps
-├── scripts/
-│   ├── setup.sh          # One-click setup
-│   └── ccgp_monitor/
-│       ├── main.py       # Entry point
-│       ├── config.py     # Config loader (reads profile.yaml)
-│       ├── scraper.py    # HTTP crawler
-│       ├── parser.py     # HTML parser (regex-based)
-│       ├── filter.py     # Keyword filter + scoring engine
-│       ├── storage.py    # SQLite layer
-│       ├── reporter.py   # Report generator
-│       ├── export_dataset.py  # CSV export
-│       ├── zj_crawler.py      # Zhejiang province API
-│       └── sync_to_feishu.py  # Feishu Bitable sync
-└── profiles/
-    └── water-full.yaml   # Example: water-sector config
-```
-
+<a id="license"></a>
 ## License
 
-MIT — see [LICENSE](LICENSE).
+[MIT](LICENSE).
