@@ -10,6 +10,8 @@ description: |
   Trigger phrases (EN): government procurement, bidding monitor, procurement tracking, CCGP crawler
 ---
 
+> **Status note (2026-12-23):** This is the original design brief, not a report of current capability. The crawler described below is not implemented; only `filter.py`'s six-dimension scoring stage exists and is unit-tested. See [README.md](README.md) and [docs/STATUS.md](docs/STATUS.md) for the current state.
+
 # CCGP Monitor — Chinese Government Procurement Crawler
 
 ## What It Does
